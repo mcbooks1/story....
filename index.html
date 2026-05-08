@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOVE IN SILENCE 🥀❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;700&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #4169ff;
+    --neon2: #00cfff;
+    --neon3: #a855f7;
+    --gold: #c9a84c;
+    --dark: #020310;
+    --glass: rgba(10,12,40,0.7);
+    --border: rgba(65,105,255,0.3);
+    --text: #e8eaf6;
+    --muted: #8892b0;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Raleway', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    width: 14px; height: 14px;
+    background: var(--neon);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .15s, background .3s, width .2s, height .2s;
+    box-shadow: 0 0 14px var(--neon), 0 0 28px var(--neon);
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(65,105,255,.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .4s cubic-bezier(.23,1,.32,1);
+  }
+  a:hover ~ #cursor, button:hover ~ #cursor { width: 24px; height: 24px; }
+
+  /* ── SCROLL PROGRESS ── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--neon), var(--neon2), var(--neon3));
+    z-index: 9000;
+    box-shadow: 0 0 12px var(--neon2);
+    transition: width .1s linear;
+  }
+
+  /* ── LOADING SCREEN ── */
+  #loader {
+    position: fixed; inset: 0;
+    background: #000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 10000;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 5vw, 2.5rem);
+    color: #fff;
+    letter-spacing: .3em;
+    opacity: 0;
+    animation: fadeIn 1.5s .5s forwards;
+  }
+  .loader-heart {
+    font-size: 3rem; margin-bottom: 1.5rem;
+    animation: pulse 1s infinite;
+  }
+  .loader-bar-wrap {
+    width: 200px; height: 2px;
+    background: rgba(255,255,255,.1);
+    margin-top: 2rem; border-radius: 2px; overflow: hidden;
+  }
+  .loader-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--neon2));
+    width: 0; animation: loadBar 2.2s 1s forwards ease-in-out;
+    box-shadow: 0 0 10px var(--neon2);
+  }
+  @keyframes loadBar { to { width: 100%; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+
+  /* ── CANVAS BACKGROUNDS ── */
+  #starCanvas, #rainCanvas, #particleCanvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+  #rainCanvas { opacity: .35; }
+  #particleCanvas { opacity: .6; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 800;
+    background: linear-gradient(180deg, rgba(2,3,16,.9) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem; letter-spacing: .2em;
+    color: var(--neon);
+    text-shadow: 0 0 20px var(--neon);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); font-size: .8rem;
+    letter-spacing: .15em; text-transform: uppercase;
+    text-decoration: none;
+    transition: color .3s, text-shadow .3s;
+  }
+  .nav-links a:hover {
+    color: var(--neon2);
+    text-shadow: 0 0 12px var(--neon2);
+  }
+
+  /* ── SECTION BASE ── */
+  section { position: relative; z-index: 10; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+  .hero-badge {
+    font-size: .75rem; letter-spacing: .3em;
+    color: var(--neon2); text-transform: uppercase;
+    border: 1px solid rgba(0,207,255,.3);
+    padding: .4rem 1.2rem; border-radius: 100px;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(6px);
+    background: rgba(0,207,255,.06);
+    opacity: 0; animation: slideUp .8s .5s forwards;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.8rem, 8vw, 7rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: .05em;
+    background: linear-gradient(135deg, #fff 0%, var(--neon2) 40%, var(--neon) 70%, var(--neon3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(65,105,255,.5));
+    opacity: 0; animation: slideUp .9s .8s forwards;
+  }
+  .hero-rose {
+    display: block; font-size: clamp(1.5rem, 4vw, 3rem);
+    margin-top: .5rem;
+    opacity: 0; animation: slideUp .9s 1s forwards;
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: var(--muted);
+    margin: 1.5rem 0 3rem;
+    height: 2.5rem;
+    opacity: 0; animation: slideUp .9s 1.2s forwards;
+  }
+  .hero-btn {
+    display: inline-flex; align-items: center; gap: .8rem;
+    padding: .9rem 2.5rem;
+    font-family: 'Raleway', sans-serif;
+    font-size: .85rem; letter-spacing: .2em; text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(65,105,255,.2), rgba(0,207,255,.15));
+    border: 1px solid rgba(65,105,255,.5);
+    border-radius: 100px;
+    text-decoration: none;
+    cursor: none;
+    transition: all .4s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 30px rgba(65,105,255,.2), inset 0 1px 0 rgba(255,255,255,.1);
+    opacity: 0; animation: slideUp .9s 1.5s forwards;
+  }
+  .hero-btn:hover {
+    background: linear-gradient(135deg, rgba(65,105,255,.4), rgba(0,207,255,.3));
+    box-shadow: 0 0 50px rgba(65,105,255,.5), 0 0 100px rgba(0,207,255,.2);
+    transform: translateY(-3px);
+    border-color: var(--neon2);
+  }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    opacity: 0; animation: fadeIn 1s 2.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(180deg, transparent, var(--neon));
+    animation: scrollAnim 2s infinite;
+  }
+  @keyframes scrollAnim {
+    0%{height:0;opacity:1} 100%{height:60px;opacity:0}
+  }
+  .scroll-text {
+    font-size: .65rem; letter-spacing: .2em; color: var(--muted); text-transform: uppercase;
+  }
+
+  /* ── FLOATING HEARTS ── */
+  .floating-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .fheart {
+    position: absolute; bottom: -50px;
+    font-size: 1rem; opacity: 0;
+    animation: floatHeart linear infinite;
+  }
+  @keyframes floatHeart {
+    0%{transform:translateY(0) rotate(0deg) scale(.8); opacity:.6;}
+    50%{opacity:.4;}
+    100%{transform:translateY(-110vh) rotate(360deg) scale(1.2); opacity:0;}
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-eyebrow {
+    font-size: .7rem; letter-spacing: .4em; text-transform: uppercase;
+    color: var(--neon2); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-eyebrow::before, .section-eyebrow::after {
+    content: ''; flex: 1; max-width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon2));
+  }
+  .section-eyebrow::after { background: linear-gradient(270deg, transparent, var(--neon2)); }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 600;
+    background: linear-gradient(135deg, #fff, var(--neon));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── STORY SECTION ── */
+  #story {
+    padding: 8rem 2rem;
+    max-width: 900px; margin: 0 auto;
+  }
+  #story .section-eyebrow { justify-content: center; }
+  #story .section-title { text-align: center; }
+  .story-intro {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: var(--muted);
+    margin-bottom: 4rem; line-height: 1.8;
+  }
+  .story-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 3rem;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(20px);
+    position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(65,105,255,.08), inset 0 1px 0 rgba(255,255,255,.05);
+    transition: box-shadow .4s, transform .4s, border-color .4s;
+    opacity: 0; transform: translateY(40px);
+  }
+  .story-card.visible {
+    opacity: 1; transform: translateY(0);
+    transition: opacity .8s ease, transform .8s ease, box-shadow .4s, border-color .4s;
+  }
+  .story-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0; transition: opacity .4s;
+  }
+  .story-card:hover { transform: translateY(-6px); border-color: rgba(65,105,255,.5); box-shadow: 0 0 60px rgba(65,105,255,.2); }
+  .story-card:hover::before { opacity: 1; }
+  .story-card p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 2; color: rgba(232,234,246,.85);
+  }
+  .card-num {
+    font-family: 'Cinzel', serif; font-size: .7rem;
+    color: var(--neon); letter-spacing: .3em;
+    margin-bottom: 1.2rem; display: block;
+  }
+
+  /* ── TIMELINE ── */
+  #timeline {
+    padding: 8rem 2rem;
+    background: radial-gradient(ellipse at center, rgba(65,105,255,.06) 0%, transparent 70%);
+  }
+  .timeline-wrapper {
+    max-width: 900px; margin: 0 auto;
+  }
+  .timeline-header { text-align: center; margin-bottom: 5rem; }
+  .timeline-line {
+    position: relative;
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .timeline-line::before {
+    content: '';
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--neon) 20%, var(--neon2) 50%, var(--neon3) 80%, transparent);
+    transform: translateX(-50%);
+  }
+  .tl-item {
+    display: grid; grid-template-columns: 1fr 60px 1fr;
+    align-items: center; gap: 0;
+    margin-bottom: 3rem;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateY(0); }
+  .tl-item:nth-child(odd) .tl-content { grid-column: 1; text-align: right; padding-right: 2.5rem; }
+  .tl-item:nth-child(odd) .tl-empty { grid-column: 3; }
+  .tl-item:nth-child(even) .tl-content { grid-column: 3; text-align: left; padding-left: 2.5rem; }
+  .tl-item:nth-child(even) .tl-empty { grid-column: 1; }
+  .tl-dot {
+    grid-column: 2;
+    width: 44px; height: 44px;
+    background: var(--dark);
+    border: 2px solid var(--neon);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    position: relative; z-index: 1;
+    box-shadow: 0 0 20px var(--neon), 0 0 40px rgba(65,105,255,.3);
+    margin: 0 auto;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .tl-item:hover .tl-dot { transform: scale(1.2); box-shadow: 0 0 30px var(--neon2), 0 0 60px rgba(0,207,255,.4); }
+  .tl-content {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    backdrop-filter: blur(20px);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .tl-item:hover .tl-content { border-color: rgba(65,105,255,.5); box-shadow: 0 0 40px rgba(65,105,255,.15); }
+  .tl-year {
+    font-family: 'Cinzel', serif; font-size: .7rem;
+    color: var(--neon2); letter-spacing: .25em;
+    margin-bottom: .5rem; display: block;
+  }
+  .tl-title {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    color: #fff; margin-bottom: .5rem;
+  }
+  .tl-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: .95rem;
+    color: var(--muted); line-height: 1.6;
+  }
+
+  /* ── MEMORIES ── */
+  #memories {
+    padding: 8rem 2rem;
+  }
+  .memories-header { text-align: center; margin-bottom: 5rem; }
+  .memories-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .memory-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    position: relative; overflow: hidden;
+    transition: all .4s ease;
+    opacity: 0; transform: translateY(40px);
+  }
+  .memory-card.visible { opacity: 1; transform: translateY(0); transition: opacity .8s ease, transform .8s ease, all .4s; }
+  .memory-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(65,105,255,.12) 0%, transparent 70%);
+    opacity: 0; transition: opacity .4s;
+  }
+  .memory-card:hover { transform: translateY(-8px); border-color: rgba(65,105,255,.5); }
+  .memory-card:hover::after { opacity: 1; }
+  .memory-icon { font-size: 2.5rem; margin-bottom: 1.2rem; display: block; }
+  .memory-title {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    color: #fff; margin-bottom: 1rem; letter-spacing: .1em;
+  }
+  .memory-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.05rem;
+    color: var(--muted); line-height: 1.7;
+  }
+  .heart-pulse {
+    display: inline-block;
+    animation: heartPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes heartPulse {
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.3);}
+  }
+
+  /* ── QUOTE SECTION ── */
+  #quote-section {
+    padding: 10rem 2rem;
+    position: relative;
+    background: radial-gradient(ellipse at center, rgba(168,85,247,.08) 0%, transparent 65%);
+  }
+  .quote-container {
+    max-width: 800px; margin: 0 auto; text-align: center;
+  }
+  .big-quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem; line-height: .5;
+    color: rgba(65,105,255,.2);
+    display: block; margin-bottom: 2rem;
+  }
+  .big-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 4vw, 2.5rem);
+    line-height: 1.6;
+    color: #fff;
+    margin-bottom: 2rem;
+    opacity: 0; transform: translateY(30px);
+  }
+  .big-quote.visible { opacity: 1; transform: translateY(0); transition: all 1s ease; }
+  .big-quote span {
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(65,105,255,.5));
+  }
+  .quote-author {
+    font-size: .8rem; letter-spacing: .3em; color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0; animation: none;
+  }
+  .quote-author.visible { opacity: 1; transition: opacity 1s .3s ease; }
+  .quote-divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    margin: 1.5rem auto;
+  }
+
+  /* ── ASMA SECTION ── */
+  #asma-section {
+    padding: 8rem 2rem;
+    background: radial-gradient(ellipse at 30% 50%, rgba(65,105,255,.07) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(0,207,255,.05) 0%, transparent 60%);
+  }
+  .asma-wrapper {
+    max-width: 900px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .asma-text-side .section-eyebrow { justify-content: flex-start; }
+  .asma-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    background: linear-gradient(135deg, #fff 0%, var(--neon2) 50%, var(--neon3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(65,105,255,.5));
+    line-height: 1; margin-bottom: 1.5rem;
+  }
+  .asma-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted); line-height: 1.9;
+  }
+  .asma-frame {
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(.9);
+  }
+  .asma-frame.visible { opacity: 1; transform: scale(1); transition: all 1s ease; }
+  .frame-box {
+    width: 260px; height: 340px;
+    border: 1px solid var(--border);
+    border-radius: 140px 140px 20px 20px;
+    background: linear-gradient(180deg, rgba(65,105,255,.1), rgba(0,207,255,.05));
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    box-shadow: 0 0 60px rgba(65,105,255,.2), inset 0 0 40px rgba(65,105,255,.05);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    animation: framePulse 4s ease-in-out infinite;
+  }
+  @keyframes framePulse {
+    0%,100%{box-shadow: 0 0 60px rgba(65,105,255,.2), inset 0 0 40px rgba(65,105,255,.05);}
+    50%{box-shadow: 0 0 80px rgba(0,207,255,.3), inset 0 0 60px rgba(0,207,255,.08);}
+  }
+  .frame-box::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(65,105,255,.06) 0%, transparent 60%);
+    animation: frameGlow 5s linear infinite;
+  }
+  @keyframes frameGlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  .frame-emoji { font-size: 5rem; filter: drop-shadow(0 0 20px rgba(255,100,100,.5)); }
+  .frame-name {
+    font-family: 'Cinzel', serif; font-size: 1.2rem;
+    color: var(--neon2); margin-top: 1rem;
+    letter-spacing: .2em;
+    text-shadow: 0 0 20px var(--neon2);
+  }
+  .frame-years {
+    font-size: .75rem; letter-spacing: .2em;
+    color: var(--muted); margin-top: .5rem;
+  }
+
+  /* ── MUSIC PLAYER ── */
+  #music-section {
+    padding: 6rem 2rem;
+    background: radial-gradient(ellipse at center, rgba(168,85,247,.07) 0%, transparent 70%);
+  }
+  .music-wrapper { max-width: 500px; margin: 0 auto; text-align: center; }
+  .music-player {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 50px rgba(65,105,255,.1);
+    margin-top: 3rem;
+  }
+  .music-title-display {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    color: #fff; margin-bottom: .5rem; letter-spacing: .1em;
+  }
+  .music-artist {
+    font-size: .75rem; color: var(--muted); letter-spacing: .15em; margin-bottom: 2rem;
+  }
+  .visualizer {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 4px; height: 50px; margin-bottom: 2rem;
+  }
+  .viz-bar {
+    width: 4px; background: linear-gradient(180deg, var(--neon2), var(--neon));
+    border-radius: 2px; min-height: 4px;
+    opacity: .6;
+  }
+  .viz-bar.active { animation: vizAnim linear infinite; }
+  @keyframes vizAnim {
+    0%,100%{height:6px;} 50%{height:40px;}
+  }
+  .music-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .music-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.3rem; cursor: none;
+    transition: color .3s, transform .3s;
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 50%;
+  }
+  .music-btn:hover { color: var(--neon2); transform: scale(1.2); }
+  .music-btn.play-btn {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    color: #fff; font-size: 1.4rem;
+    box-shadow: 0 0 30px rgba(65,105,255,.4);
+    border-radius: 50%;
+  }
+  .music-btn.play-btn:hover { box-shadow: 0 0 50px rgba(0,207,255,.6); transform: scale(1.1); }
+  .music-progress-wrap { position: relative; }
+  .music-progress {
+    width: 100%; height: 3px;
+    background: rgba(255,255,255,.1); border-radius: 2px;
+    cursor: none; overflow: hidden;
+  }
+  .music-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--neon2));
+    width: 0%; transition: width .5s linear;
+    box-shadow: 0 0 8px var(--neon2);
+  }
+  .music-note {
+    font-size: .75rem; color: var(--muted); margin-top: 1.5rem;
+    font-style: italic;
+  }
+
+  /* ── FINAL SECTION ── */
+  #final {
+    padding: 10rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .final-wrapper { max-width: 700px; margin: 0 auto; }
+  .final-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: rgba(232,234,246,.7);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    opacity: 0; transform: translateY(30px);
+  }
+  .final-quote.visible { opacity: 1; transform: none; transition: all 1s ease; }
+  .final-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    background: linear-gradient(135deg, var(--neon), var(--neon2), var(--neon3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(65,105,255,.5));
+    margin-bottom: 1rem;
+  }
+  .final-tagline {
+    font-size: .8rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; margin-bottom: 4rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 2rem;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 10;
+  }
+  .footer-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem; color: var(--muted);
+  }
+  .footer-text span { color: #e74c3c; animation: heartPulse 2s infinite; display: inline-block; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes glowPulse {
+    0%,100%{text-shadow: 0 0 20px var(--neon), 0 0 40px var(--neon);}
+    50%{text-shadow: 0 0 40px var(--neon2), 0 0 80px var(--neon2);}
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .timeline-line::before { left: 24px; }
+    .tl-item { grid-template-columns: 50px 1fr; }
+    .tl-item:nth-child(odd) .tl-content,
+    .tl-item:nth-child(even) .tl-content { grid-column: 2; text-align: left; padding: 0 0 0 1.5rem; }
+    .tl-dot { grid-column: 1; }
+    .tl-item:nth-child(odd) .tl-empty,
+    .tl-item:nth-child(even) .tl-empty { display: none; }
+    .asma-wrapper { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+    .asma-text-side .section-eyebrow { justify-content: center; }
+    .story-card { padding: 2rem 1.5rem; }
+    .music-player { padding: 2rem 1.5rem; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 2.5rem; }
+    .frame-box { width: 200px; height: 270px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- SCROLL PROGRESS -->
+<div id="progress-bar"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-heart">🥀</div>
+  <div class="loader-title">LOVE IN SILENCE</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar-fill"></div>
+  </div>
+</div>
+
+<!-- CANVASES -->
+<canvas id="starCanvas"></canvas>
+<canvas id="rainCanvas"></canvas>
+<canvas id="particleCanvas"></canvas>
+
+<!-- FLOATING HEARTS -->
+<div class="floating-hearts" id="floatingHearts"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">A/C ♥</a>
+  <ul class="nav-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#memories">Memories</a></li>
+    <li><a href="#music-section">Music</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="hero">
+  <div class="hero-badge">A Silent Love Story</div>
+  <h1 class="hero-title">LOVE IN<br>SILENCE</h1>
+  <span class="hero-rose">🥀❤️</span>
+  <p class="hero-subtitle" id="typing-text"></p>
+  <a href="#story" class="hero-btn">
+    <span>✦</span>
+    Read My Story
+    <span>✦</span>
+  </a>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- ═══════════════════ STORY ═══════════════════ -->
+<section id="story">
+  <div class="section-eyebrow">The Beginning</div>
+  <h2 class="section-title">My Story</h2>
+  <p class="story-intro">A love that was never spoken, but felt with every heartbeat.</p>
+
+  <div class="story-card">
+    <span class="card-num">Chapter I — The Simple Days</span>
+    <p>I was just a cheerful young boy who loved football and video games, especially a game called PES Mobile. I was also good at school, often ranking among the top students. I didn't care much about girls, whether they lived in our neighborhood or studied in my class. Life was simple, happy, and all about my small passions.</p>
+  </div>
+
+  <div class="story-card">
+    <span class="card-num">Chapter II — Everything Changed</span>
+    <p>But then, everything changed when I was in grade 8 of middle school. One day, a new girl joined our class — a slim, fair-skinned, and undeniably beautiful girl named <strong style="color:var(--neon2)">Asma</strong>. The first moment I laid eyes on her, I liked her instantly. However, I never talked to her. Days passed, then months, and eventually we finished grade 8 and joined high school.</p>
+  </div>
+
+  <div class="story-card">
+    <span class="card-num">Chapter III — Growing Deeper</span>
+    <p>Fate was kind enough to keep us together in the same school. I saw her almost every day. My feelings for her grew deeper. Eventually, I realized it wasn't just a crush anymore — it was love. True love. Every day I told myself, <em style="color:rgba(232,234,246,.7)">"Talk to her… just say something!"</em> But I never did. In fact, we never even exchanged a simple greeting. Whenever she came to class, I would secretly watch her, completely lost in admiration.</p>
+  </div>
+
+  <div class="story-card">
+    <span class="card-num">Chapter IV — Dreams & Secrets</span>
+    <p>At night, I would dream about her, again and again. Later, when I couldn't bear it anymore, I even went to the extent of secretly finding out where she lived. One day, I quietly followed her and discovered her house, learned about her family, her siblings, even her clan. Of course, she had no idea. Not even my classmates or other friends knew about my deep feelings for her — only two close friends from my neighborhood.</p>
+  </div>
+
+  <div class="story-card">
+    <span class="card-num">Chapter V — The Last Chapter</span>
+    <p>Finally, we reached the final year of school. On the last day of the exams, my friends wanted to see the girl I loved. They followed me, and when we saw Asma walking, they secretly recorded a video on one of their phones. Later, when I saw it, my heart raced with joy. But sadly, that video was later deleted by accident. And that was the last time I ever saw Asma's face. Since that final day, I have never seen her again. But deep down, I still cherish the silent love I had for the beautiful girl named Asma.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ ASMA SECTION ═══════════════════ -->
+<section id="asma-section">
+  <div class="asma-wrapper">
+    <div class="asma-text-side">
+      <div class="section-eyebrow">The One</div>
+      <div class="asma-name">Asma</div>
+      <p class="asma-desc">
+        A girl who never knew she was the center of someone's universe. Slim, fair-skinned, and beautiful — she walked into a classroom and unknowingly walked into a heart forever. Though they never spoke, her presence painted every day with quiet meaning, every night with warm dreams.
+      </p>
+    </div>
+    <div class="asma-frame" id="asmaFrame">
+      <div class="frame-box">
+        <div class="frame-emoji">🌸</div>
+        <div class="frame-name">Asma</div>
+        <div class="frame-years">Grade 8 – Final Year</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TIMELINE ═══════════════════ -->
+<section id="timeline">
+  <div class="timeline-wrapper">
+    <div class="timeline-header">
+      <div class="section-eyebrow" style="justify-content:center">The Journey</div>
+      <h2 class="section-title">Timeline of Silence</h2>
+    </div>
+    <div class="timeline-line">
+
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-year">Grade 8 · Day One</span>
+          <div class="tl-title">First Sight ✨</div>
+          <p class="tl-desc">A new girl walks into the classroom. One look — and something shifts forever inside a young boy's heart.</p>
+        </div>
+        <div class="tl-dot">👁️</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot">🌑</div>
+        <div class="tl-content">
+          <span class="tl-year">Grade 8 · Months Pass</span>
+          <div class="tl-title">Silent Admiration</div>
+          <p class="tl-desc">Days turn into months. He watches from a distance. No words. Just quiet longing and hidden smiles.</p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-year">High School · Year 1</span>
+          <div class="tl-title">The Same School 🏫</div>
+          <p class="tl-desc">Fate keeps them together. He sees her nearly every day. The feeling is no longer a crush — it is love.</p>
+        </div>
+        <div class="tl-dot">🏫</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot">🌙</div>
+        <div class="tl-content">
+          <span class="tl-year">Years of Dreaming</span>
+          <div class="tl-title">20 Dreams & More 💭</div>
+          <p class="tl-desc">At night, she visits his dreams. At least 20 times — maybe more. In sleep, they were together, even if never in waking life.</p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-year">High School · Mid Years</span>
+          <div class="tl-title">Finding Her World 🏠</div>
+          <p class="tl-desc">Unable to bear the silence, he quietly follows her one day and discovers her home, her family, her world — all without her knowing.</p>
+        </div>
+        <div class="tl-dot">🏠</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot">📝</div>
+        <div class="tl-content">
+          <span class="tl-year">Final Year · Exam Week</span>
+          <div class="tl-title">The Last Exam Day 📝</div>
+          <p class="tl-desc">Friends secretly record a video of Asma walking. For a brief moment, his heart soars — a tiny gift. Then the video is accidentally deleted.</p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-year">Final Day</span>
+          <div class="tl-title">Last Sight 🥀</div>
+          <p class="tl-desc">That is the last time he ever sees her face. She walks away, not knowing she was the only thing that mattered for years.</p>
+        </div>
+        <div class="tl-dot">🥀</div>
+        <div class="tl-empty"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ MEMORIES ═══════════════════ -->
+<section id="memories">
+  <div class="memories-header">
+    <div class="section-eyebrow" style="justify-content:center">What Remains</div>
+    <h2 class="section-title">Fragments of Memory</h2>
+  </div>
+  <div class="memories-grid">
+    <div class="memory-card">
+      <span class="memory-icon"><span class="heart-pulse">❤️</span></span>
+      <div class="memory-title">The First Look</div>
+      <p class="memory-text">"The moment I saw her, I forgot every football game, every video, every simple joy. She became the only thing that felt important."</p>
+    </div>
+    <div class="memory-card">
+      <span class="memory-icon">🌙</span>
+      <div class="memory-title">The Nightly Dreams</div>
+      <p class="memory-text">"In my dreams, we would talk, laugh, walk side by side. Reality never gave me that. But sleep was kind enough to lie to me."</p>
+    </div>
+    <div class="memory-card">
+      <span class="memory-icon">🎓</span>
+      <div class="memory-title">School Hallways</div>
+      <p class="memory-text">"Every hallway she walked through became sacred. I memorized the routes she took without ever once looking like I did."</p>
+    </div>
+    <div class="memory-card">
+      <span class="memory-icon">📱</span>
+      <div class="memory-title">The Lost Video</div>
+      <p class="memory-text">"A few seconds of video. Her walking down the street. It was the closest thing I had. And then it was gone — like everything else."</p>
+    </div>
+    <div class="memory-card">
+      <span class="memory-icon">🌸</span>
+      <div class="memory-title">Two Trusted Friends</div>
+      <p class="memory-text">"They were the only ones who knew. They guarded my secret like it was their own. On the last day, they helped me see her one final time."</p>
+    </div>
+    <div class="memory-card">
+      <span class="memory-icon"><span class="heart-pulse">🥀</span></span>
+      <div class="memory-title">The Last Day</div>
+      <p class="memory-text">"I didn't say goodbye. She didn't even know there was a goodbye to be said. That day ended everything — and I carried it in silence."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ QUOTE ═══════════════════ -->
+<section id="quote-section">
+  <div class="quote-container">
+    <span class="big-quote-mark">"</span>
+    <p class="big-quote" id="bigQuote">
+      Maybe we never talked...<br>
+      but <span>my heart spoke to you</span><br>
+      every single day.
+    </p>
+    <div class="quote-divider"></div>
+    <p class="quote-author" id="quoteAuthor">— A Programmer Who Loved in Silence</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ MUSIC ═══════════════════ -->
+<section id="music-section">
+  <div class="music-wrapper">
+    <div class="section-eyebrow" style="justify-content:center">Soundtrack</div>
+    <h2 class="section-title" style="text-align:center">Background Music</h2>
+    <div class="music-player">
+      <div class="music-title-display">Love in Silence</div>
+      <div class="music-artist">Romantic Piano · Ambient</div>
+      <div class="visualizer" id="visualizer"></div>
+      <div class="music-controls">
+        <button class="music-btn" id="prevBtn" title="Previous">⏮</button>
+        <button class="music-btn play-btn" id="playBtn" title="Play/Pause">▶</button>
+        <button class="music-btn" id="nextBtn" title="Next">⏭</button>
+      </div>
+      <div class="music-progress">
+        <div class="music-progress-fill" id="musicProgress"></div>
+      </div>
+      <p class="music-note">🎵 Generates ambient romantic tones to match the mood</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FINAL ═══════════════════ -->
+<section id="final">
+  <div class="final-wrapper">
+    <p class="final-quote" id="finalQuote">
+      "I never told you how I felt. I never had the courage.<br>
+      But every morning I woke up and thought of you,<br>
+      and every night I closed my eyes and hoped to dream of you again."
+    </p>
+    <div class="final-name">Asma</div>
+    <p class="final-tagline">Forever in a programmer's heart</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer>
+  <p class="footer-text">Made with <span>❤️</span> by a programmer who loved silently &nbsp;|&nbsp; 🥀 Love in Silence</p>
+</footer>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+/* ─── LOADER ─── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2800);
+});
+
+/* ─── CUSTOM CURSOR ─── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * .12; ry += (my - ry) * .12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+/* ─── PROGRESS BAR ─── */
+const pb = document.getElementById('progress-bar');
+document.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  pb.style.width = p + '%';
+});
+
+/* ─── STAR CANVAS ─── */
+(function() {
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; init(); }
+  function init() {
+    stars = [];
+    for (let i = 0; i < 220; i++) {
+      stars.push({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        r: Math.random() * 1.5 + .3,
+        alpha: Math.random(), da: (Math.random() - .5) * .015,
+        color: Math.random() > .8 ? '#4169ff' : '#fff'
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    stars.forEach(s => {
+      s.alpha += s.da;
+      if (s.alpha <= 0 || s.alpha >= 1) s.da = -s.da;
+      ctx.save();
+      ctx.globalAlpha = Math.abs(s.alpha);
+      ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fill(); ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize(); draw();
+})();
+
+/* ─── RAIN CANVAS ─── */
+(function() {
+  const c = document.getElementById('rainCanvas');
+  const ctx = c.getContext('2d');
+  let drops = [];
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; init(); }
+  function init() {
+    drops = [];
+    const num = Math.floor(c.width / 14);
+    for (let i = 0; i < num; i++) {
+      drops.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height - c.height,
+        len: Math.random() * 18 + 8,
+        speed: Math.random() * 3 + 1.5,
+        alpha: Math.random() * .4 + .1
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    drops.forEach(d => {
+      ctx.save();
+      ctx.globalAlpha = d.alpha;
+      ctx.strokeStyle = '#4169ff';
+      ctx.lineWidth = .8;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * .15, d.y + d.len);
+      ctx.stroke(); ctx.restore();
+      d.y += d.speed;
+      if (d.y > c.height) { d.y = -d.len; d.x = Math.random() * c.width; }
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize(); draw();
+})();
+
+/* ─── PARTICLE CANVAS ─── */
+(function() {
+  const c = document.getElementById('particleCanvas');
+  const ctx = c.getContext('2d');
+  let particles = [];
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+  function init() {
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+        r: Math.random() * 2 + 1,
+        alpha: Math.random() * .5 + .1,
+        color: Math.random() > .5 ? '#4169ff' : '#00cfff'
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    particles.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = c.width; if (p.x > c.width) p.x = 0;
+      if (p.y < 0) p.y = c.height; if (p.y > c.height) p.y = 0;
+      ctx.save(); ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill(); ctx.restore();
+      particles.forEach((p2, j) => {
+        if (i === j) return;
+        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+        if (dist < 120) {
+          ctx.save();
+          ctx.globalAlpha = (1 - dist/120) * .15;
+          ctx.strokeStyle = '#4169ff'; ctx.lineWidth = .5;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+          ctx.stroke(); ctx.restore();
+        }
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize(); init(); draw();
+})();
+
+/* ─── FLOATING HEARTS ─── */
+(function() {
+  const container = document.getElementById('floatingHearts');
+  const items = ['❤️','🥀','💙','✨','💫','🌸','💕','♥'];
+  function spawn() {
+    const el = document.createElement('span');
+    el.className = 'fheart';
+    el.textContent = items[Math.floor(Math.random() * items.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (Math.random() * 1.2 + .5) + 'rem';
+    const dur = Math.random() * 12 + 10;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = Math.random() * 4 + 's';
+    container.appendChild(el);
+    setTimeout(() => el.remove(), (dur + 4) * 1000);
+  }
+  setInterval(spawn, 1200);
+  for (let i = 0; i < 8; i++) setTimeout(spawn, i * 400);
+})();
+
+/* ─── TYPING EFFECT ─── */
+(function() {
+  const el = document.getElementById('typing-text');
+  const texts = [
+    'Some love stories are never spoken...',
+    'Some hearts love in silence...',
+    'Some eyes say what lips cannot...',
+    'Some names echo forever inside...'
+  ];
+  let ti = 0, ci = 0, deleting = false;
+  function type() {
+    const text = texts[ti];
+    if (!deleting) {
+      el.textContent = text.slice(0, ++ci);
+      if (ci === text.length) { deleting = true; setTimeout(type, 2200); return; }
+    } else {
+      el.textContent = text.slice(0, --ci);
+      if (ci === 0) { deleting = false; ti = (ti + 1) % texts.length; }
+    }
+    setTimeout(type, deleting ? 45 : 80);
+  }
+  setTimeout(type, 2000);
+})();
+
+/* ─── SCROLL REVEAL ─── */
+const reveals = document.querySelectorAll('.story-card, .tl-item, .memory-card, .big-quote, .quote-author, .asma-frame, .final-quote');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 60);
+    }
+  });
+}, { threshold: .1 });
+reveals.forEach(el => observer.observe(el));
+
+/* ─── PARALLAX ─── */
+let heroEl = document.getElementById('hero');
+window.addEventListener('mousemove', e => {
+  const dx = (e.clientX / window.innerWidth - .5) * 20;
+  const dy = (e.clientY / window.innerHeight - .5) * 20;
+  if (heroEl) heroEl.style.backgroundPosition = `calc(50% + ${dx}px) calc(50% + ${dy}px)`;
+});
+
+/* ─── VISUALIZER BARS ─── */
+(function() {
+  const viz = document.getElementById('visualizer');
+  for (let i = 0; i < 24; i++) {
+    const b = document.createElement('div');
+    b.className = 'viz-bar';
+    b.style.height = (Math.random() * 20 + 4) + 'px';
+    viz.appendChild(b);
+  }
+})();
+
+/* ─── WEB AUDIO MUSIC PLAYER ─── */
+(function() {
+  let ctx, playing = false, notes = [], gainNode, masterGain, progressInterval;
+  let elapsed = 0, totalDur = 60;
+
+  const playBtn = document.getElementById('playBtn');
+  const progressFill = document.getElementById('musicProgress');
+  const bars = document.querySelectorAll('.viz-bar');
+
+  function createCtx() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(.35, ctx.currentTime);
+      masterGain.connect(ctx.destination);
+    }
+  }
+
+  function playNote(freq, startTime, duration, vol=.3) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.connect(g); g.connect(masterGain);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
+    g.gain.setValueAtTime(0, ctx.currentTime + startTime);
+    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + startTime + .06);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + startTime + duration - .05);
+    osc.start(ctx.currentTime + startTime);
+    osc.stop(ctx.currentTime + startTime + duration);
+    notes.push(osc);
+  }
+
+  function playMelody() {
+    createCtx();
+    // Romantic piano melody — C major pentatonic
+    const mel = [
+      [261.63,.4,.9],[329.63,.5,.9],[392,.5,.9],[440,.6,.9],
+      [392,.8,.7],[349.23,.9,.7],[329.63,1,.7],[261.63,1.2,.8],
+      [293.66,1.4,.8],[349.23,1.5,.8],[392,1.6,.8],[440,1.8,.8],
+      [392,2,.7],[329.63,2.1,.7],[261.63,2.3,.9],
+      [246.94,2.5,.8],[293.66,2.6,.8],[329.63,2.7,.8],[392,2.9,.8],
+      [440,3.1,.7],[523.25,3.2,.7],[493.88,3.4,.7],[440,3.6,.7],
+      [392,3.8,.9],[349.23,4,.7],[329.63,4.2,.9],[261.63,4.4,1.2],
+    ];
+    // Ambient bass pad
+    const bass = [
+      [65.41,0,4,.12],[87.31,0,4,.1],[110,0,4,.08],
+      [65.41,4,4,.12],[87.31,4,4,.1],[110,4,4,.08],
+    ];
+    mel.forEach(([f,s,d]) => playNote(f,s,d,.25));
+    bass.forEach(([f,s,d,v]) => playNote(f,s,d,v));
+  }
+
+  function animateBars() {
+    if (!playing) return;
+    bars.forEach(b => {
+      b.style.height = (Math.random() * 38 + 4) + 'px';
+      b.classList.add('active');
+    });
+    setTimeout(animateBars, 120);
+  }
+
+  function stopBars() {
+    bars.forEach(b => { b.style.height = '4px'; b.classList.remove('active'); });
+  }
+
+  function startProgress() {
+    clearInterval(progressInterval);
+    progressInterval = setInterval(() => {
+      elapsed = Math.min(elapsed + .5, totalDur);
+      progressFill.style.width = (elapsed / totalDur * 100) + '%';
+      if (elapsed >= totalDur) { elapsed = 0; }
+    }, 500);
+  }
+
+  playBtn.addEventListener('click', () => {
+    createCtx();
+    if (!playing) {
+      playing = true;
+      playBtn.textContent = '⏸';
+      playMelody();
+      animateBars();
+      startProgress();
+      if (ctx.state === 'suspended') ctx.resume();
+    } else {
+      playing = false;
+      playBtn.textContent = '▶';
+      notes.forEach(n => { try { n.stop(); } catch(e){} });
+      notes = [];
+      if (ctx) ctx.suspend();
+      stopBars();
+      clearInterval(progressInterval);
+    }
+  });
+
+  // Auto-repeat melody every 5s when playing
+  setInterval(() => {
+    if (playing && ctx && ctx.state !== 'suspended') {
+      playMelody();
+    }
+  }, 5000);
+})();
+
+</script>
+</body>
+</html>
